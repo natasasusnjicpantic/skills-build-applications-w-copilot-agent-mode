@@ -1,0 +1,13 @@
+:root {
+  font-family: 'Space Grotesk', sans-serif;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
