@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 
+function resolveActivitiesEndpoint(apiBaseUrl) {
+  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim()
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev/api/activities/`
+  }
+
+  if (apiBaseUrl) {
+    return `${apiBaseUrl}/activities/`
+  }
+
+  return 'http://localhost:8000/api/activities/'
+}
+
 function normalizeCollection(payload) {
   if (Array.isArray(payload)) {
     return payload
@@ -33,7 +47,9 @@ function Activities({ apiBaseUrl }) {
       setError('')
 
       try {
-        const response = await fetch(`${apiBaseUrl}/activities/`, { signal: controller.signal })
+        const response = await fetch(resolveActivitiesEndpoint(apiBaseUrl), {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error(`Activities request failed with status ${response.status}`)
         }

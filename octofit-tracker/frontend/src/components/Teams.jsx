@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 
+function resolveTeamsEndpoint(apiBaseUrl) {
+  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim()
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev/api/teams/`
+  }
+
+  if (apiBaseUrl) {
+    return `${apiBaseUrl}/teams/`
+  }
+
+  return 'http://localhost:8000/api/teams/'
+}
+
 function normalizeCollection(payload) {
   if (Array.isArray(payload)) {
     return payload
@@ -33,7 +47,9 @@ function Teams({ apiBaseUrl }) {
       setError('')
 
       try {
-        const response = await fetch(`${apiBaseUrl}/teams/`, { signal: controller.signal })
+        const response = await fetch(resolveTeamsEndpoint(apiBaseUrl), {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error(`Teams request failed with status ${response.status}`)
         }

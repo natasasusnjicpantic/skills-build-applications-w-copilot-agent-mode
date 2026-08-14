@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 
+function resolveUsersEndpoint(apiBaseUrl) {
+  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim()
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev/api/users/`
+  }
+
+  if (apiBaseUrl) {
+    return `${apiBaseUrl}/users/`
+  }
+
+  return 'http://localhost:8000/api/users/'
+}
+
 function normalizeCollection(payload) {
   if (Array.isArray(payload)) {
     return payload
@@ -33,7 +47,9 @@ function Users({ apiBaseUrl }) {
       setError('')
 
       try {
-        const response = await fetch(`${apiBaseUrl}/users/`, { signal: controller.signal })
+        const response = await fetch(resolveUsersEndpoint(apiBaseUrl), {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error(`Users request failed with status ${response.status}`)
         }

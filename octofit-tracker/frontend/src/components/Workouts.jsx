@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 
+function resolveWorkoutsEndpoint(apiBaseUrl) {
+  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim()
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev/api/workouts/`
+  }
+
+  if (apiBaseUrl) {
+    return `${apiBaseUrl}/workouts/`
+  }
+
+  return 'http://localhost:8000/api/workouts/'
+}
+
 function normalizeCollection(payload) {
   if (Array.isArray(payload)) {
     return payload
@@ -33,7 +47,9 @@ function Workouts({ apiBaseUrl }) {
       setError('')
 
       try {
-        const response = await fetch(`${apiBaseUrl}/workouts/`, { signal: controller.signal })
+        const response = await fetch(resolveWorkoutsEndpoint(apiBaseUrl), {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error(`Workouts request failed with status ${response.status}`)
         }

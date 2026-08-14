@@ -1,5 +1,19 @@
 import { useEffect, useState } from 'react'
 
+function resolveLeaderboardEndpoint(apiBaseUrl) {
+  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim()
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev/api/leaderboard/`
+  }
+
+  if (apiBaseUrl) {
+    return `${apiBaseUrl}/leaderboard/`
+  }
+
+  return 'http://localhost:8000/api/leaderboard/'
+}
+
 function normalizeCollection(payload) {
   if (Array.isArray(payload)) {
     return payload
@@ -33,7 +47,9 @@ function Leaderboard({ apiBaseUrl }) {
       setError('')
 
       try {
-        const response = await fetch(`${apiBaseUrl}/leaderboard/`, { signal: controller.signal })
+        const response = await fetch(resolveLeaderboardEndpoint(apiBaseUrl), {
+          signal: controller.signal,
+        })
         if (!response.ok) {
           throw new Error(`Leaderboard request failed with status ${response.status}`)
         }
