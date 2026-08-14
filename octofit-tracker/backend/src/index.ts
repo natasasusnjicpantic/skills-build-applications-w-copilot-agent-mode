@@ -48,6 +48,22 @@ app.get('/api/health', (req: Request, res: Response) => {
   });
 });
 
+// API index endpoint for base URL access
+app.get('/', (req: Request, res: Response) => {
+  res.json({
+    message: 'OctoFit Tracker API',
+    baseUrl,
+    endpoints: {
+      health: '/api/health',
+      users: '/api/users',
+      teams: '/api/teams',
+      activities: '/api/activities',
+      workouts: '/api/workouts',
+      leaderboard: '/api/leaderboard',
+    },
+  });
+});
+
 // 404 handler
 app.use((req: Request, res: Response) => {
   res.status(404).json({ error: 'Endpoint not found' });
