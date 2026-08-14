@@ -6,10 +6,16 @@ const router = Router();
 // Get all users
 router.get('/', async (req: Request, res: Response) => {
   try {
+    console.log('Fetching all users...');
     const users = await User.find().select('-passwordHash');
+    console.log(`Found ${users.length} users`);
     res.json(users);
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch users' });
+  } catch (error: any) {
+    console.error('Error fetching users:', error?.message || error);
+    res.status(500).json({ 
+      error: 'Failed to fetch users', 
+      details: error?.message || String(error) 
+    });
   }
 });
 

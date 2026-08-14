@@ -1,7 +1,7 @@
 import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import db from './config/database';
+import { connectDB } from './config/database';
 import {
   usersRouter,
   teamsRouter,
@@ -60,7 +60,20 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`✓ OctoFit Tracker API running on port ${PORT}`);
-  console.log(`✓ Base URL: ${baseUrl}`);
-});
+async function startServer() {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`✓ OctoFit Tracker API running on port ${PORT}`);
+      console.log(`✓ Base URL: ${baseUrl}`);
+      console.log(`✓ Environment: ${CODESPACE_NAME ? 'Codespaces' : 'Localhost'}`);
+    });
+  } catch (error) {
+    console.error('Failed to start server:', error);
+    process.exit(1);
+  }
+}
+
+startServer();
+
